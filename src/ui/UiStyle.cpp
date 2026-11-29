@@ -866,8 +866,19 @@ void DrawHelpMarker(const char* help, float size) {
     const ImU32 color = ImGui::GetColorU32(hovered ? ImGuiCol_Text : ImGuiCol_TextDisabled);
     draw->AddCircle(center, radius, color, 0, Scaled(1.0f));
     // 「?」は ASCII の字形なので、どのフォントでも出る。
-    const ImVec2 glyph = ImGui::CalcTextSize("?");
-    draw->AddText(ImVec2(center.x - glyph.x * 0.5f, center.y - glyph.y * 0.5f), color, "?");
+    // 行の高さで中央に置くと、字の上下の余白（アセント / ディセント）の差で円からずれる。
+    // 字形そのものの外接矩形で円の中心に合わせ、円に収まるよう少し小さく描く。
+    ImFont* font = ImGui::GetFont();
+    const float fontSize = ImGui::GetFontSize() * 0.8f;
+    const ImFontGlyph* glyph = font->GetFontBaked(fontSize)->FindGlyph('?');
+    ImVec2 origin;
+    if (glyph != nullptr) {
+        origin = ImVec2(center.x - (glyph->X0 + glyph->X1) * 0.5f, center.y - (glyph->Y0 + glyph->Y1) * 0.5f);
+    } else {
+        const ImVec2 textSize = font->CalcTextSizeA(fontSize, std::numeric_limits<float>::max(), 0.0f, "?");
+        origin = ImVec2(center.x - textSize.x * 0.5f, center.y - textSize.y * 0.5f);
+    }
+    draw->AddText(font, fontSize, ImVec2(std::floor(origin.x + 0.5f), std::floor(origin.y + 0.5f)), color, "?");
     if (hovered) {
         WrappedTooltip(help);
     }
