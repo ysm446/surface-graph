@@ -5,9 +5,9 @@
 // 白の割合が coverage になる位置（正規分布の分位点）で切る。
 //
 // 解像度によって見た目が変わらないように、2 つの手当てをしている。
-// - ピクセルより細かいオクターブは足さない（マスが 4 → 2 ピクセルの間で弱めて 0 にする）。
+// - ピクセルより細かいオクターブは足さない（マスが 2 → 1 ピクセルの間で弱めて 0 にする）。
 //   z の大きさを揃える割り算は全オクターブぶんで行うので、低い解像度では細部が抜けるだけで、大きな形は変わらない。
-// - 白黒の境目は、最低でも 1 ピクセルぶんの幅でぼかす（隣のピクセルとの z の差から幅を決める）。
+// - 白黒の境目は、最低でも半ピクセルぶんの幅でぼかす（隣のピクセルとの z の差から幅を決める）。
 #include "sg_noise.hlsli"
 
 // 1 オクターブの勾配ノイズ（-1〜1 に広げたもの）の標準偏差（実測した値）。
@@ -21,7 +21,7 @@ float SpotsField(float2 uv) {
     float cells = float(max(scale, 1));  // 単位タイル（短い辺）あたりのマスの数
     for (int o = 0; o < octaves; ++o) {
         const float cellPixels = sg_short_side() / cells;
-        const float weight = saturate(cellPixels * 0.5 - 1.0);
+        const float weight = saturate(cellPixels - 1.0);
         if (weight > 0.0) {
             sum += sg_perlin(uv * float2(period), period, sgSeed + uint(o) * 7919u) * 1.41421 * amplitude * weight;
         }
@@ -38,7 +38,7 @@ void main(uint3 id : SV_DispatchThreadID) {
     const float2 uv = sg_uv(id.xy);
     const float2 pixel = 1.0 / sg_size();
     const float z = SpotsField(uv);
-    // 1 ピクセルあたりの z の変化。境目の幅をこれより狭くしない。
+    // 1 ピクセルあたりの z の変化。境目の幅をこの半分より狭くしない（ギザギザを抑えつつ、粒は残す）。
     const float zPerPixel = length(float2(SpotsField(uv + float2(pixel.x, 0.0)) - z,
                                           SpotsField(uv + float2(0.0, pixel.y)) - z));
 
@@ -47,7 +47,7 @@ void main(uint3 id : SV_DispatchThreadID) {
     const float p = clamp(coverage, 1e-4, 1.0 - 1e-4);
     const float threshold = log((1.0 - p) / p) / 1.702;
     // 縁の幅（標準偏差の単位）。
-    const float width = max(max(softness * 2.0, 0.02), zPerPixel);
+    const float width = max(max(softness * 2.0, 0.02), zPerPixel * 0.5);
     float value = smoothstep(threshold - width, threshold + width, z);
     if (coverage <= 0.0) value = 0.0;
     if (coverage >= 1.0) value = 1.0;
