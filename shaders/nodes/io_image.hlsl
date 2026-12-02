@@ -21,7 +21,7 @@ void main(uint3 id : SV_DispatchThreadID) {
             if (imageAspect > outputAspect) scale.y = imageAspect / outputAspect;
             else scale.x = outputAspect / imageAspect;
             uv = (uv - 0.5) * scale + 0.5;
-            inside = (tiling > 1) || all(uv >= 0.0) && all(uv <= 1.0);
+            inside = (tiling > 1) || (all(uv >= 0.0) && all(uv <= 1.0));
         }
         if (inside) value = image.SampleLevel(sgLinearWrap, uv * float(max(tiling, 1)), 0);
     }

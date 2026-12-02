@@ -297,10 +297,10 @@ void Application::DrawParameterPanel() {
     // メモはどの種類のノードにも共通（terrain-graph と同じ）。評価には使わないので、確定しても再評価しない。
     // 確定は欄の外のクリック（Enter は改行）。確定するとアンドゥの 1 手になる。
     if (ui::BeginPropertyTable("NoteRows")) {
-        ui::PropertyTextMultiline(ui::Tr("メモ", "Note"), node->note, 3,
-                                  ui::Tr("なぜこのノードを置いたか、などのメモ。ノードの下に表示する"
+        ui::PropertyTextMultiline(ui::Tr("コメント", "Comment"), node->note, 3,
+                                  ui::Tr("なぜこのノードを置いたか、などのコメント。ノードの下に表示する"
                                          "（評価には影響しない）。欄の外をクリックで確定",
-                                         "A note such as why this node is here. Shown below the node "
+                                         "A comment such as why this node is here. Shown below the node "
                                          "(no effect on evaluation). Click outside the field to confirm"));
         ui::EndPropertyTable();
     }

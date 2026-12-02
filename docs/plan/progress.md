@@ -1,7 +1,7 @@
 # progress — 進捗と注意点
 
 作成日時: 2026-11-22 20:28
-更新日時: 2026-11-26 17:20
+更新日時: 2026-12-03 02:03
 
 ## 現在の状態
 
@@ -174,11 +174,30 @@
 - **プロジェクトの階層で、出力ピンのクリック**: メッシュノード / マテリアルノードの、その時点の出力だけを 3D ビューと
   2D ビューに出す。もう一度クリックで全体へ戻る。スクリーンショットで確かめた。マウス操作は未確認。
 
-### 実装済みのノード（マテリアル 40 種類）
+### Substance Designer のグラフの移植、ノイズの値の幅、斑点ノイズ（2026-12-03）
+
+- 方針（ユーザーの意向）: ノードは Substance Designer の考え方を下敷きにするが、不便なところは真似せず、より使いやすくする。
+  移植で足りない点が見つかったら、ノードの側を直す。
+- SD のコンクリート（`concrete_20200428.sbs`）を `data/concrete.sgraph`（手元のみ。リポジトリには入れていない）に写した。SD の書き出し（D / N / M）と並べて比べ、
+  板の形・目地・法線の強さは揃った。違いが残るのは次の 2 つ。
+  - SD の BnW Spots 2 / Clouds 2 は Perlin で代用している。斑点の質感が違い、ベースカラーはやや暗くまだら、
+    ラフネスは平均で約 0.11 暗い（SD 0.68、こちら 0.57）。片方を合わせるともう片方がずれる。
+  - SD のピクセル単位の White Noise は、Scatter の細かい点に置き換えた（解像度非依存にするため）。
+- Perlin / Value に「値の幅を揃える」（`autoRange`）を足した。1 オクターブの平均と標準偏差を実測し、
+  重ねたぶんの縮み（sqrt(Σa²) / Σa）を戻して、標準偏差 0.16 に揃える。
+- **Spots Noise**（`noise.spots`）を足した。FBM を標準正規分布に揃え、「白の割合」になる分位点で切る。
+  コンクリートの斑点を置き換えると、ラフネスの平均（SD 0.68 / こちら 0.67）と法線の強さが揃った。
+  ベースカラーは、まだ暗くまだら（高さをそのまま色に使う SD の組み方のため、高さの斑点の差がグラデーションの急な所で
+  大きな色の差になる）。
+- ノードの「メモ」を、UI では「コメント」と呼ぶことにした（保存のキーは `note` のまま）。
+- テスト用グラフ（`graphs/tests/`）はこの環境に無かったので、`all_nodes()` から作り直し、Image ノード用の
+  `images/arrow.png` も作った（どちらも `.gitignore` で外れている）。基準画像は作り直した。`ctest` は 3 件通る。
+
+### 実装済みのノード（マテリアル 41 種類）
 
 | カテゴリ | ノード |
 | --- | --- |
-| ノイズ | Perlin（FBM / Ridged / Billow）、Worley（F1 / F2 / F2−F1 / Cells）、Value、White。Perlin / Worley / Value は縦のスケールを別に持てる |
+| ノイズ | Perlin（FBM / Ridged / Billow）、Worley（F1 / F2 / F2−F1 / Cells）、Value、White、Spots。Perlin / Worley / Value は縦のスケールを別に持てる。Perlin / Value は値の幅を揃えられる |
 | 形状 | Shape（矩形・円・多角形、ベベル）、Gradient、Uniform Color |
 | パターン | Brick、Checker、Tile Generator、Stripe（帯・破線）、Scatter |
 | 調整 | Levels、Invert、Clamp、Histogram Scan、Histogram Range、Threshold |

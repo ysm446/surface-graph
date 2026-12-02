@@ -125,6 +125,9 @@ ParamDef Text(const char* name, L label, const char* text, L tooltip = {"", ""})
 
 const L kScaleTip = {"タイルの数。整数なので、どの値でも繋ぎ目が出ない。",
                      "Number of tiles. Always an integer, so the result stays seamless."};
+const L kAutoRangeTip = {"入れると、オクターブやゲインによらず、値がほぼ 0〜1 に広がる（平均 0.5）。切ると、重ねるほど中間へ寄る。",
+                         "Spreads the values over roughly 0-1 (mean 0.5) regardless of octaves and gain. "
+                         "When off, more layers pull the values toward the middle."};
 
 uint32_t TwoPasses(const Node&, uint32_t) { return 2; }
 
@@ -162,6 +165,7 @@ std::vector<NodeDef> BuildDefs() {
             Int("scaleY", {"スケール Y", "Scale Y"}, 0, 0, 64,
                 {"縦のタイルの数。0 なら「スケール」と同じ。違う値にすると、横か縦に伸びた模様になる。",
                  "Vertical tile count. 0 uses Scale. A different value stretches the pattern horizontally or vertically."}),
+            Bool("autoRange", {"値の幅を揃える", "Auto Range"}, false, kAutoRangeTip),
         };
         def.usesSeed = true;
         def.tooltip = {"周期付きの勾配ノイズを重ねた FBM。", "Tileable fractal gradient noise."};
@@ -204,9 +208,37 @@ std::vector<NodeDef> BuildDefs() {
             Int("scaleY", {"スケール Y", "Scale Y"}, 0, 0, 64,
                 {"縦のタイルの数。0 なら「スケール」と同じ。違う値にすると、横か縦に伸びた模様になる。",
                  "Vertical tile count. 0 uses Scale. A different value stretches the pattern horizontally or vertically."}),
+            Bool("autoRange", {"値の幅を揃える", "Auto Range"}, false, kAutoRangeTip),
         };
         def.usesSeed = true;
         def.tooltip = {"格子の乱数を補間したノイズ。", "Interpolated lattice noise."};
+        defs.push_back(def);
+    }
+    {
+        NodeDef def;
+        def.type = "noise.spots";
+        def.label = {"Spots Noise", "Spots Noise"};
+        def.category = NodeCategory::Noise;
+        def.shader = L"nodes/noise_spots.hlsl";
+        def.outputs = {grayOut};
+        def.params = {
+            Int("scale", {"スケール", "Scale"}, 8, 1, 64, kScaleTip),
+            Int("octaves", {"オクターブ", "Octaves"}, 8, 1, 10,
+                {"重ねる細かさの段数。", "Number of detail layers."}),
+            Float("roughness", {"粗さ", "Roughness"}, 0.65f, 0.0f, 1.0f,
+                  {"細かい段の強さ。上げると斑点の縁がざらつき、小さな粒が増える。",
+                   "Strength of the finer layers. Higher values give grainy spot edges and more small specks."}),
+            Float("coverage", {"白の割合", "Coverage"}, 0.5f, 0.0f, 1.0f,
+                  {"白になる面積の割合。0.8 なら白地に黒い斑点、0.2 なら黒地に白い斑点。",
+                   "Fraction of the area that turns white. 0.8 gives dark spots on white, 0.2 gives white spots on black."}),
+            Float("softness", {"縁のぼかし", "Softness"}, 0.3f, 0.0f, 1.0f,
+                  {"斑点の縁の幅。0 で硬い縁、1 で元のノイズに近いなだらかさ。ぼかすほど、平均の明るさは 0.5 へ寄る。",
+                   "Width of the spot edges. 0 is a hard edge, 1 is close to the smooth underlying noise. "
+                   "More softness pulls the average brightness toward 0.5."}),
+        };
+        def.usesSeed = true;
+        def.tooltip = {"白と黒の斑点。白の割合を直接決められる（後から Levels で割合を合わせなくてよい）。",
+                       "Black and white spots. The white coverage is set directly, without a Levels node afterwards."};
         defs.push_back(def);
     }
     {

@@ -125,6 +125,11 @@ def all_nodes():
     image = g.node("io.image", 9, {"file": "images/arrow.png"})
     g.node("io.image", 9, {"file": "images/arrow.png", "keepAspect": True, "tiling": 2})
     g.node("pattern.scatter", 9, {"density": 4, "size": 1.2, "rotationRandom": 0.2}, {"Pattern": (image, "Alpha")}, seed_offset=7)
+    g.node("noise.perlin", 10, {"scale": 4, "octaves": 8, "gain": 0.8, "autoRange": True}, seed_offset=8)
+    g.node("noise.value", 10, {"scale": 8, "octaves": 6, "autoRange": True}, seed_offset=9)
+    g.node("noise.spots", 10, {"scale": 8, "octaves": 8, "roughness": 0.65, "coverage": 0.5, "softness": 0.3}, seed_offset=10)
+    g.node("noise.spots", 10, {"scale": 16, "octaves": 9, "roughness": 0.8, "coverage": 0.85, "softness": 0.0}, seed_offset=11)
+    g.node("noise.spots", 10, {"scale": 4, "octaves": 6, "roughness": 0.5, "coverage": 0.2, "softness": 1.0}, seed_offset=12)
     g.save("graphs/tests/all_nodes.sgraph")
 
 

@@ -915,11 +915,11 @@ void Application::DrawSettingsWindow() {
     }
     ui::SectionHeader(ui::Tr("グラフ", "Graph"));
     if (ui::BeginPropertyTable("settingsGraphRows")) {
-        changed |= ui::PropertyBool(ui::Tr("メモを表示", "Show Notes"), &m_showNodeNotes, true,
-                                    ui::Tr("ノードのメモの先頭を、ノードの下に吹き出しで出す。切ると見出しの印だけになり、"
+        changed |= ui::PropertyBool(ui::Tr("コメントを表示", "Show Comments"), &m_showNodeNotes, true,
+                                    ui::Tr("ノードのコメントの先頭を、ノードの下に吹き出しで出す。切ると見出しの印だけになり、"
                                            "印に載せると全文が出る",
-                                           "Shows the start of each node's note below the node. When off, only the note "
-                                           "icon in the title remains; hover it to see the full note"));
+                                           "Shows the start of each node's comment below the node. When off, only the comment "
+                                           "icon in the title remains; hover it to see the full comment"));
         ui::EndPropertyTable();
     }
     ui::HintText(ui::Tr("設定は %%LOCALAPPDATA%%/surface-graph/settings.txt に保存する",
