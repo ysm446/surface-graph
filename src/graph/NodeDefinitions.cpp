@@ -403,7 +403,7 @@ std::vector<NodeDef> BuildDefs() {
         def.inputs = {{"Pattern", {"形状", "Pattern"}, PinType::Gray}, {"Mask", {"密度", "Density"}, PinType::Gray}};
         def.outputs = {grayOut};
         def.params = {
-            Int("density", {"密度", "Density"}, 8, 1, 64,
+            Int("density", {"密度", "Density"}, 8, 1, 256,
                 {"ばらまく細かさ（単位タイルの一辺を何マスに割るか）。", "How finely to scatter (cells per side of the unit tile)."}),
             Int("perCell", {"マスあたりの数", "Per Cell"}, 1, 1, 4, {"1 マスに置く数。", "Instances placed in each cell."}),
             Float("size", {"大きさ", "Size"}, 0.8f, 0.05f, 2.0f, {"マス目に対する形の大きさ。", "Size of the shape relative to its cell."}),
@@ -524,6 +524,25 @@ std::vector<NodeDef> BuildDefs() {
         def.params = {Float("radius", {"半径", "Radius"}, 0.01f, 0.0f, 0.25f, {"ぼかしの半径（UV 単位）。", "Blur radius in UV units."})};
         def.passCount = TwoPasses;
         def.tooltip = {"ガウスぼかし（横・縦の 2 パス）。", "Gaussian blur (horizontal and vertical passes)."};
+        defs.push_back(def);
+    }
+    {
+        NodeDef def;
+        def.type = "filter.highpass";
+        def.label = {"High Pass", "High Pass"};
+        def.category = NodeCategory::Filter;
+        def.shader = L"nodes/filter_highpass.hlsl";
+        def.inputs = {autoIn};
+        def.outputs = {autoOut};
+        def.params = {
+            Float("radius", {"半径", "Radius"}, 0.025f, 0.001f, 0.25f,
+                  {"これより大きな起伏を取り除く（UV 単位）。", "Removes undulations larger than this (UV units)."}),
+            Float("contrast", {"コントラスト", "Contrast"}, 1.0f, 0.0f, 8.0f,
+                  {"残った細部の強さ。1 で元の差のまま。", "Strength of the remaining detail. 1 keeps the original difference."}),
+        };
+        def.passCount = TwoPasses;
+        def.tooltip = {"大きな起伏を取り除き、細部だけを 0.5 を中心に残す（入力 - ぼかし + 0.5）。",
+                       "Removes large undulations and keeps only the detail, centered on 0.5 (input - blur + 0.5)."};
         defs.push_back(def);
     }
     {

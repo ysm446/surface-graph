@@ -11,9 +11,11 @@ float ShapeDistance(float2 p) {
         return (length(p / halfSize) - 1.0) * minHalf;
     }
     if (shape == 2) {
+        // 縦横の大きさが違うときは、正多角形を軸ごとに伸ばす（楕円と同じ近似）。
+        const float2 q = p * (minHalf / halfSize);
         const float segment = SG_TAU / float(max(sides, 3));
-        const float angle = atan2(p.x, p.y);
-        return cos(floor(0.5 + angle / segment) * segment - angle) * length(p) - minHalf;
+        const float angle = atan2(q.x, q.y);
+        return cos(floor(0.5 + angle / segment) * segment - angle) * length(q) - minHalf;
     }
     const float radius = corner * minHalf;
     const float2 q = abs(p) - (halfSize - radius);

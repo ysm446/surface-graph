@@ -130,6 +130,13 @@ def all_nodes():
     g.node("noise.spots", 10, {"scale": 8, "octaves": 8, "roughness": 0.65, "coverage": 0.5, "softness": 0.3}, seed_offset=10)
     g.node("noise.spots", 10, {"scale": 16, "octaves": 9, "roughness": 0.8, "coverage": 0.85, "softness": 0.0}, seed_offset=11)
     g.node("noise.spots", 10, {"scale": 4, "octaves": 6, "roughness": 0.5, "coverage": 0.2, "softness": 1.0}, seed_offset=12)
+    g.node("filter.highpass", 11, {"radius": 0.04, "contrast": 2.0}, {"In": perlin})
+    stone = g.node("shape.shape", 11, {"shape": 2, "size": [0.7, 0.5], "sides": 5, "bevel": 0.3})
+    g.node("pattern.scatter", 11, {"density": 80, "size": 1.5, "sizeRandom": 0.4, "luminanceRandom": 0.5},
+           {"Pattern": stone}, seed_offset=13)
+    # 9 色以上のグラデーション（上限は 16 色）。
+    g.node("color.gradient_map", 11, {"gradient": [
+        {"pos": i / 11.0, "color": [(i % 3) / 2.0, (i % 4) / 3.0, i / 11.0, 1.0]} for i in range(12)]}, {"In": perlin})
     g.save("graphs/tests/all_nodes.sgraph")
 
 

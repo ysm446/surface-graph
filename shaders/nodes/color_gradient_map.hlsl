@@ -1,5 +1,5 @@
 // color.gradient_map: 値をグラデーションの色に置き換える。ストップは位置の昇順で渡ってくる。
-// params: float4 gradient_colors[8]; float4 gradient_positions[2]; int gradient_count
+// params: float4 gradient_colors[16]; float4 gradient_positions[4]; int gradient_count
 #include "sg_common.hlsli"
 
 [numthreads(8, 8, 1)]

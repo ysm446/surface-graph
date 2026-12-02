@@ -1,7 +1,7 @@
 # progress — 進捗と注意点
 
 作成日時: 2026-11-22 20:28
-更新日時: 2026-12-03 02:14
+更新日時: 2026-12-03 02:44
 
 ## 現在の状態
 
@@ -195,8 +195,18 @@
 - ノードの「メモ」を、UI では「コメント」と呼ぶことにした（保存のキーは `note` のまま）。
 - テスト用グラフ（`graphs/tests/`）はこの環境に無かったので、`all_nodes()` から作り直し、Image ノード用の
   `images/arrow.png` も作った（どちらも `.gitignore` で外れている）。基準画像は作り直した。`ctest` は 3 件通る。
+- SD のアスファルト（`2022/asphalt/road_20220329.sbs` の asphalt グラフ）を `data/asphalt.sgraph`（手元のみ）に写した。
+  - SD のサブグラフ stone（石の形）は、こちらにサブグラフが無いので五角形と四角形の 2 組に展開した。Cube 3D は Perlin を掛けて代用。
+  - SD の Tile Sampler（2 種類の形を混ぜる）は、形ごとの Scatter 2 つを Max で重ねた（それぞれ密度を 1/√2）。
+  - 足りなかったので、High Pass を足し、Gradient Map を 16 色まで、Scatter の密度を 256 まで広げ、多角形が縦横比に従うようにした。
+  - Auto Levels は無いので、高さの範囲を測って Levels で代用した（画像全体の最小・最大を測るノードは未実装）。
+  - SD のラフネスから Levels と反転を逆にたどって高さの分布を求め、それに合わせて石の上面と下地の明るさを決めた。
+    ラフネスは平均・ばらつきとも一致（SD 0.595 / 0.139、こちら 0.61 / 0.132）、法線の強さも一致。
+    ベースカラーは平均が揃い（SD 0.30、こちら 0.31）、ばらつきがやや大きい（SD 0.056、こちら 0.078）。
+  - コンクリートと同じく、SD の BnW Spots 2 は 0.75〜1 くらいの値として扱うと合う（後ろの Levels と Blend に繰り込んだ）。
+  - `check` は 2048 で全部通る。1024 では途中のマスク（Histogram Scan と Height Blend のマスク）だけ解像度の差で NG。
 
-### 実装済みのノード（マテリアル 41 種類）
+### 実装済みのノード（マテリアル 42 種類）
 
 | カテゴリ | ノード |
 | --- | --- |
@@ -204,7 +214,7 @@
 | 形状 | Shape（矩形・円・多角形、ベベル）、Gradient、Uniform Color |
 | パターン | Brick、Checker、Tile Generator、Stripe（帯・破線）、Scatter |
 | 調整 | Levels、Invert、Clamp、Histogram Scan、Histogram Range、Threshold |
-| フィルタ | Blur、Directional Blur、Warp、Directional Warp、Slope Blur、Edge Detect、Transform、Distance（JFA） |
+| フィルタ | Blur、Directional Blur、Warp、Directional Warp、Slope Blur、Edge Detect、Transform、Distance（JFA）、High Pass |
 | ブレンド | Blend（8 モード、マスク入力）、Height Blend |
 | カラー | Gradient Map、HSL、Grayscale、Channel Split / Merge |
 | 導出 | Height → Normal、Height → AO、Curvature、Normal Blend、Normal Intensity |

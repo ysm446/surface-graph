@@ -33,7 +33,9 @@ struct Point2 {
     bool operator==(const Point2&) const = default;
 };
 
-inline constexpr int kMaxGradientStops = 8;
+// グラデーションの色の数の上限。定数バッファでは位置を float4 に 4 つずつ詰めるので、4 の倍数にする。
+inline constexpr int kMaxGradientStops = 16;
+static_assert(kMaxGradientStops % 4 == 0);
 
 struct GradientStop {
     float position = 0.0f;

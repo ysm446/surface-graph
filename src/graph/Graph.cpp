@@ -307,12 +307,13 @@ ParamLayout BuildParamLayout(const NodeDef& def) {
     uint32_t offset = 0;
     for (const ParamDef& param : def.params) {
         if (param.type == ParamType::Gradient) {
-            // float4 colors[8]; float4 positions[2]; int count;
+            // float4 colors[N]; float4 positions[N / 4]; int count;（N = kMaxGradientStops）
             offset = Align16(offset);
             layout.offset.push_back(offset);
-            layout.hlsl += "float4 " + std::string(param.name) + "_colors[8]; float4 " + param.name +
-                           "_positions[2]; int " + param.name + "_count; ";
-            offset += 16 * kMaxGradientStops + 32 + 4;
+            layout.hlsl += "float4 " + std::string(param.name) + "_colors[" + std::to_string(kMaxGradientStops) +
+                           "]; float4 " + param.name + "_positions[" + std::to_string(kMaxGradientStops / 4) +
+                           "]; int " + param.name + "_count; ";
+            offset += 16 * kMaxGradientStops + 4 * kMaxGradientStops + 4;
             continue;
         }
         if (param.type == ParamType::File || param.type == ParamType::Points || param.type == ParamType::Text) {
@@ -352,7 +353,7 @@ void PackParams(const NodeDef& def, const ParamLayout& layout, const std::vector
                     positions[s] = value.gradient[s].position;
                 }
                 std::memcpy(dst + 16 * kMaxGradientStops, positions, sizeof(positions));
-                std::memcpy(dst + 16 * kMaxGradientStops + 32, &count, 4);
+                std::memcpy(dst + 16 * kMaxGradientStops + 4 * kMaxGradientStops, &count, 4);
                 break;
             }
             default: std::memcpy(dst, &value.i, 4); break;
