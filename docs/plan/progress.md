@@ -1,7 +1,7 @@
 # progress — 進捗と注意点
 
 作成日時: 2026-11-22 20:28
-更新日時: 2026-12-03 02:44
+更新日時: 2026-12-03 03:36
 
 ## 現在の状態
 
@@ -196,7 +196,9 @@
 - テスト用グラフ（`graphs/tests/`）はこの環境に無かったので、`all_nodes()` から作り直し、Image ノード用の
   `images/arrow.png` も作った（どちらも `.gitignore` で外れている）。基準画像は作り直した。`ctest` は 3 件通る。
 - SD のアスファルト（`2022/asphalt/road_20220329.sbs` の asphalt グラフ）を `data/asphalt.sgraph`（手元のみ）に写した。
-  - SD のサブグラフ stone（石の形）は、こちらにサブグラフが無いので五角形と四角形の 2 組に展開した。Cube 3D は Perlin を掛けて代用。
+  - SD のサブグラフ stone（石の形）は、こちらにサブグラフが無いので五角形と四角形の 2 組に展開した。
+    Cube 3D は、Gradient に足した「角錐」（辺の数 3）を掛けて代用（粒ごとに中央が明るく、面の向きが変わる）。
+    Cube 3D のような専用のノードは作らず、高さの素材になるグラデーションを増やす方針（ユーザーの意向）。
   - SD の Tile Sampler（2 種類の形を混ぜる）は、形ごとの Scatter 2 つを Max で重ねた（それぞれ密度を 1/√2）。
   - 足りなかったので、High Pass を足し、Gradient Map を 16 色まで、Scatter の密度を 256 まで広げ、多角形が縦横比に従うようにした。
   - Auto Levels は無いので、高さの範囲を測って Levels で代用した（画像全体の最小・最大を測るノードは未実装）。
@@ -211,7 +213,7 @@
 | カテゴリ | ノード |
 | --- | --- |
 | ノイズ | Perlin（FBM / Ridged / Billow）、Worley（F1 / F2 / F2−F1 / Cells）、Value、White、Spots。Perlin / Worley / Value は縦のスケールを別に持てる。Perlin / Value は値の幅を揃えられる |
-| 形状 | Shape（矩形・円・多角形、ベベル）、Gradient、Uniform Color |
+| 形状 | Shape（矩形・円・多角形、ベベル）、Gradient（線形・往復・放射・角錐、断面）、Uniform Color |
 | パターン | Brick、Checker、Tile Generator、Stripe（帯・破線）、Scatter |
 | 調整 | Levels、Invert、Clamp、Histogram Scan、Histogram Range、Threshold |
 | フィルタ | Blur、Directional Blur、Warp、Directional Warp、Slope Blur、Edge Detect、Transform、Distance（JFA）、High Pass |

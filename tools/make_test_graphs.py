@@ -134,6 +134,11 @@ def all_nodes():
     stone = g.node("shape.shape", 11, {"shape": 2, "size": [0.7, 0.5], "sides": 5, "bevel": 0.3})
     g.node("pattern.scatter", 11, {"density": 80, "size": 1.5, "sizeRandom": 0.4, "luminanceRandom": 0.5},
            {"Pattern": stone}, seed_offset=13)
+    # 角錐と断面。角錐の角や 1 を超えるサイズは隣のタイルへはみ出す（繋ぎ目が出ないこと）。
+    g.node("shape.gradient", 12, {"mode": 3, "sides": 3, "size": 0.8, "rotation": 0.1})
+    g.node("shape.gradient", 12, {"mode": 3, "sides": 4, "size": 1.0, "profile": 2})
+    g.node("shape.gradient", 12, {"mode": 2, "size": 1.5, "profile": 1})
+    g.node("shape.gradient", 12, {"mode": 1, "rotation": 0.25, "profile": 3})
     # 9 色以上のグラデーション（上限は 16 色）。
     g.node("color.gradient_map", 11, {"gradient": [
         {"pos": i / 11.0, "color": [(i % 3) / 2.0, (i % 4) / 3.0, i / 11.0, 1.0]} for i in range(12)]}, {"In": perlin})

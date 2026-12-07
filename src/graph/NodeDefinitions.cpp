@@ -287,12 +287,21 @@ std::vector<NodeDef> BuildDefs() {
         def.outputs = {grayOut};
         def.params = {
             Enum("mode", {"種類", "Type"}, 0,
-                 {{"線形", "Linear"}, {"往復", "Reflected"}, {"放射", "Radial"}},
-                 {"線形は端で繋がらない。繋ぎ目を出したくないときは往復を使う。",
-                  "Linear does not tile. Use Reflected when the result must be seamless."}),
+                 {{"線形", "Linear"}, {"往復", "Reflected"}, {"放射", "Radial"}, {"角錐", "Pyramid"}},
+                 {"線形は端で繋がらない。繋ぎ目を出したくないときは往復を使う。放射と角錐は中央が 1。",
+                  "Linear does not tile. Use Reflected when the result must be seamless. Radial and Pyramid are 1 at the center."}),
             Float("rotation", {"回転", "Rotation"}, 0.0f, 0.0f, 1.0f, {"1 で 1 回転。", "1 is a full turn."}),
+            Enum("profile", {"断面", "Profile"}, 0,
+                 {{"直線", "Linear"}, {"なめらか", "Smooth"}, {"丸み", "Rounded"}, {"尖り", "Sharp"}},
+                 {"値の立ち上がり方。高さに使うと断面の形になる。丸みはドーム、尖りは先の細い山。",
+                  "How the value rises. Used as height, this is the cross-section: Rounded is a dome, Sharp a pointed peak."}),
+            Float("size", {"サイズ", "Size"}, 1.0f, 0.05f, 2.0f,
+                  {"放射と角錐が 0 になるところ（1 でタイルの縁）。", "Where Radial and Pyramid reach 0 (1 is the tile edge)."}),
+            Int("sides", {"辺の数", "Sides"}, 4, 3, 16,
+                {"角錐の面の数。3 は角から見た立方体、4 は四角錐。", "Faces of the pyramid. 3 looks like a cube seen from a corner, 4 is a square pyramid."}),
         };
-        def.tooltip = {"線形 / 放射のグラデーション。", "Linear or radial gradient."};
+        def.tooltip = {"線形 / 放射 / 角錐のグラデーション。粒の中央を盛り上げたり、面に傾きを付けたりする高さの素材にも使う。",
+                       "Linear, radial or pyramid gradient. Also a height source for raised centers and tilted faces."};
         defs.push_back(def);
     }
     {
